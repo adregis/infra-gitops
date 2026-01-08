@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: patch-argocd-cm-{{ .Values.tenant.name }}
+  namespace: {{ .Values.controlPlane.namespace }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+spec:
+  template:
+    spec:
+      serviceAccountName: {{ .Values.controlPlane.instanceName }}-argocd-server
+      containers:
+      - name: kubectl-patch
+        image: bitnami/kubectl:latest
+        command:
+        - /bin/sh
+        - -c
+        - |
+          # Adiciona o namespace à lista existente no ConfigMap
+          CURRENT=$(kubectl get cm argocd-cm -n {{ .Values.controlPlane.namespace }} -o jsonpath='{.data.application\.namespaces}')
+          if [ -z "$CURRENT" ]; then
+            NEW_LIST="{{ .Values.tenant.name }}"
+          else
+            # Evita duplicatas na lista
+            echo "$CURRENT" | grep -q "{{ .Values.tenant.name }}" && exit 0
+            NEW_LIST="$CURRENT,{{ .Values.tenant.name }}"
+          fi
+          kubectl patch cm argocd-cm -n {{ .Values.controlPlane.namespace }} --type='merge' -p "{\"data\":{\"application.namespaces\":\"$NEW_LIST\"}}"
+      restartPolicy: OnFailure

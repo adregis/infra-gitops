@@ -1,0 +1,11 @@
+# Configurações da Instância de Argo CD
+controlPlane:
+  namespace: demo-project
+  instanceName: argocd-dev
+
+# Configurações do Novo Time (Tenant)
+tenant:
+  name: myapp-argo
+  # Repositórios permitidos para este time
+  sourceRepos:
+    - '*'

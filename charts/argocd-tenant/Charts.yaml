@@ -1,0 +1,4 @@
+apiVersion: v2
+name: argocd-tenant-setup
+description: Automação de Onboarding de Times para Argo CD Customizado
+version: 0.1.0
